@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import PeriodFilter from "@/components/common/PeriodFilter";
 import { WarehouseCustomerMetrics } from "@/lib/types";
+import axios from "axios";
+import { GET_WAREHOUSE_CUSTOMER_PATH } from "@/app/api/apiPath";
 
 type CustomerMetric = {
   name: string;
@@ -81,6 +83,7 @@ const MOCK_METRICS: MetricWithId[] = [
 export default function WarehouseCustomerAnalyticsPage() {
   const [filter, setFilter] = useState("monthly");
   const [expandedRows, setExpandedRows] = useState<Record<string, boolean>>({});
+  const [metrics, setMetrics] = useState<MetricWithId[]>([]);
 
   const toggleRow = (id: string) => {
     setExpandedRows((prev) => ({
@@ -89,6 +92,20 @@ export default function WarehouseCustomerAnalyticsPage() {
     }));
   };
 
+  useEffect(() => {
+    const fetchMetrics = async () => {
+      try {
+        const res = await axios.get(GET_WAREHOUSE_CUSTOMER_PATH);
+        console.log("Fetched metrics:", res.data);
+        setMetrics(res.data);
+      } catch (err) {
+        console.error("Error fetching metrics:", err);
+      }
+    };
+  
+    fetchMetrics();
+  }, []);
+  
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 py-8">

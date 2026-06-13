@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { InvoiceItem } from "@/lib/types";
+import axios from "axios";
+import { GET_INVOICE_PATH } from "@/app/api/apiPath";
 
 export default function NewInvoicePage() {
   const [invoiceId, setInvoiceId] = useState("");
@@ -13,6 +15,24 @@ export default function NewInvoicePage() {
     { description: "", serviceType: "", amount: 0, quantity: 1, total: 0 },
   ]);
   const [totalValue, setTotalValue] = useState(0);
+
+const [metrics, setMetrics] = useState<any[]>([]);
+
+
+
+  useEffect(() => {
+  const fetchMetrics = async () => {
+    try {
+      const res = await axios.get(GET_INVOICE_PATH);
+      console.log("Fetched metrics:", res.data);
+      setMetrics(res.data);
+    } catch (err) {
+      console.error("Error fetching metrics:", err);
+    }
+  };
+
+  fetchMetrics();
+}, []);
 
   const handleAddItem = () => {
     setItems([

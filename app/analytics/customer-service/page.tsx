@@ -1,10 +1,12 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import PeriodFilter from "@/components/common/PeriodFilter";
 import { CustomerServiceMetrics } from "@/lib/types";
+import axios from "axios";
+import { GET_CUSTOMER_SERVICE_PATH}  from "../../api/apiPath";
 
 type ServiceMetric = {
   name: string;
@@ -18,6 +20,7 @@ type MetricWithId = CustomerServiceMetrics & {
   services: ServiceMetric[];
 };
 
+//demo data - to be removed when API is integrated
 const MOCK_METRICS: MetricWithId[] = [
   {
     id: "1",
@@ -70,7 +73,22 @@ const MOCK_METRICS: MetricWithId[] = [
 export default function CustomerServiceAnalyticsPage() {
   const [filter, setFilter] = useState("monthly");
   const [expandedRows, setExpandedRows] = useState<Record<string, boolean>>({});
+  const [metrics, setMetrics] = useState<MetricWithId[]>([]);
 
+
+useEffect(() => {
+  const fetchMetrics = async () => {
+    try {
+      const res = await axios.get(GET_CUSTOMER_SERVICE_PATH);
+      console.log("Fetched metrics:", res.data);
+      setMetrics(res.data);
+    } catch (err) {
+      console.error("Error fetching metrics:", err);
+    }
+  };
+
+  fetchMetrics();
+}, []);
   const toggleRow = (id: string) => {
     setExpandedRows((prev) => ({
       ...prev,

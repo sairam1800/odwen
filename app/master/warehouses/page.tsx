@@ -1,12 +1,13 @@
-
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import DataTable from "@/components/common/DataTable";
 import PeriodFilter from "@/components/common/PeriodFilter";
 import AddWarehouseModal from "@/components/modals/AddWarehouseModal";
 import { Warehouse } from "@/lib/types";
+import axios from "axios";
+import { GET_WAREHOUSE_MASTER_PATH } from "@/app/api/apiPath";
 
 const MOCK_WAREHOUSES: Warehouse[] = [
   {
@@ -51,6 +52,21 @@ const MOCK_WAREHOUSES: Warehouse[] = [
 export default function WarehouseMasterPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [filter, setFilter] = useState("monthly");
+  const [metrics, setMetrics] = useState<any[]>([]);
+
+  useEffect(() => {
+    const fetchMetrics = async () => {
+      try {
+        const res = await axios.get(GET_WAREHOUSE_MASTER_PATH);
+        console.log("Fetched metrics:", res.data);
+        setMetrics(res.data);
+      } catch (err) {
+        console.error("Error fetching metrics:", err);
+      }
+    };
+
+    fetchMetrics();
+  }, []);
 
   const handleAddWarehouse = (data: any) => {
     console.log("New warehouse:", data);
@@ -156,4 +172,3 @@ export default function WarehouseMasterPage() {
     </div>
   );
 }
-

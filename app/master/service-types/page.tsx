@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import DataTable from "@/components/common/DataTable";
 import PeriodFilter from "@/components/common/PeriodFilter";
 import AddServiceTypeModal from "@/components/modals/AddServiceTypeModal";
 import { ServiceType } from "@/lib/types";
+import axios from "axios";
+import { GET_SERVICE_TYPE_MASTER_PATH } from "@/app/api/apiPath";
 
 const MOCK_SERVICE_TYPES: ServiceType[] = [
   {
@@ -49,6 +51,22 @@ const MOCK_SERVICE_TYPES: ServiceType[] = [
 export default function ServiceTypeMasterPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [filter, setFilter] = useState("monthly");
+  const [metrics, setMetrics] = useState<any[]>([]);
+
+
+  useEffect(() => {
+  const fetchMetrics = async () => {
+    try {
+      const res = await axios.get(GET_SERVICE_TYPE_MASTER_PATH);
+      console.log("Fetched metrics:", res.data);
+      setMetrics(res.data);
+    } catch (err) {
+      console.error("Error fetching metrics:", err);
+    }
+  };
+
+  fetchMetrics();
+}, []);
 
   const handleAddServiceType = (data: any) => {
     console.log("New service type:", data);

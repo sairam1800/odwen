@@ -1,11 +1,13 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import DataTable from "@/components/common/DataTable";
 import AddCustomerModal from "@/components/modals/AddCustomerModal";
 import { Customer } from "@/lib/types";
+import axios from "axios";
+import { GET_CUSTOMER_MASTER_PATH } from "@/app/api/apiPath";
 
 const MOCK_CUSTOMERS: Customer[] = [
   {
@@ -36,6 +38,22 @@ const MOCK_CUSTOMERS: Customer[] = [
 
 export default function CustomerMasterPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [metrics, setMetrics] = useState<any[]>([]);
+
+
+  useEffect(() => {
+  const fetchMetrics = async () => {
+    try {
+      const res = await axios.get( GET_CUSTOMER_MASTER_PATH);
+      console.log("Fetched metrics:", res.data);
+      setMetrics(res.data);
+    } catch (err) {
+      console.error("Error fetching metrics:", err);
+    }
+  };
+
+  fetchMetrics();
+}, []);
 
   const handleAddCustomer = (data: any) => {
     console.log("New customer:", data);
